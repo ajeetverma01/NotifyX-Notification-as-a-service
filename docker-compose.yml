@@ -1,0 +1,17 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: notifyx-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: notifyx_db
+      POSTGRES_USER: notifyx_user
+      POSTGRES_PASSWORD: notifyx_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - notifyx_data:/var/lib/postgresql/data
+
+volumes:
+  notifyx_data:
