@@ -3,6 +3,7 @@ package notifyx_backend.service;
 
 import notifyx_backend.dto.RegisterRequest;
 import notifyx_backend.entity.User;
+import notifyx_backend.exception.EmailAlreadyExistsException;
 import notifyx_backend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class UserService {
     public void register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email is already registered");
+            throw new EmailAlreadyExistsException("Email is already registered");
         }
 
         User user = new User();
