@@ -2,22 +2,32 @@ package notifyx_backend.dto;
 
 public class LoginResponse {
 
-    private String token;
+    private String accessToken;
+    private String refreshToken;
     private String tokenType;
 
-    public LoginResponse(String token) {
-        this.token = token;
+    public LoginResponse(String accessToken, String refreshToken) {
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
         this.tokenType = "Bearer";
     }
 
     // Generate getters and setters
 
-    public String getToken() {
-        return token;
+    public String getAccessToken() {
+        return accessToken;
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
     }
 
     public String getTokenType() {
