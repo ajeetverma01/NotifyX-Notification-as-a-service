@@ -28,6 +28,7 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @PrePersist
