@@ -1,5 +1,14 @@
 package notifyx_backend.service;
 
+import notifyx_backend.dto.ApiKeyRes;
+import notifyx_backend.entity.ApiKey;
+import notifyx_backend.entity.Application;
+import notifyx_backend.entity.User;
+import notifyx_backend.exception.ApplicationNotFoundException;
+import notifyx_backend.exception.UserNotFoundException;
+import notifyx_backend.repository.ApiKeyRepository;
+import notifyx_backend.repository.ApplicationRepository;
+import notifyx_backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -11,6 +20,21 @@ import java.util.HexFormat;
 
 @Service
 public class ApiKeyService {
+
+    private final ApiKeyRepository apiKeyRepository;
+    private final ApplicationRepository applicationRepository;
+    private final UserRepository userRepository;
+
+    public ApiKeyService(
+            ApiKeyRepository apiKeyRepository,
+            ApplicationRepository applicationRepository,
+            UserRepository userRepository) {
+        this.apiKeyRepository = apiKeyRepository;
+        this.applicationRepository = applicationRepository;
+        this.userRepository = userRepository;
+    }
+
+
     private final SecureRandom random = new SecureRandom();
     public String generateApiKey(){
         byte[] randomBytes = new byte[32];
@@ -29,4 +53,32 @@ public class ApiKeyService {
             throw new IllegalStateException("SHA-256 algorithm not available", e);
         }
     }
+
+
+    public ApiKeyRes createApiKey(Long appId, String email, String name){
+        User user = userRepository.findByEmail(email).orElseThrow(()->new UserNotFoundException("User not found."));
+        Application app = applicationRepository.findByIdAndUserId(appId, user.getId()).orElseThrow(()->new ApplicationNotFoundException("Application not found"));
+        String rawKey = generateApiKey();
+        String keyHash = hashApiKey(rawKey);
+        String keyPrefix = rawKey.substring(0,12);
+
+        ApiKey apiKey = new ApiKey();
+        apiKey.setName(name);
+        apiKey.setKeyHash(keyHash);
+        apiKey.setKeyPrefix(keyPrefix);
+        apiKey.setApplication(app);
+
+        ApiKey savedApiKey = apiKeyRepository.save(apiKey);
+
+        return new ApiKeyRes(
+                savedApiKey.getId(),
+                savedApiKey.getName(),
+                rawKey,
+                savedApiKey.getKeyPrefix(),
+                savedApiKey.isRevoked(),
+                savedApiKey.getCreatedAt()
+        );
+
+    }
+
 }
