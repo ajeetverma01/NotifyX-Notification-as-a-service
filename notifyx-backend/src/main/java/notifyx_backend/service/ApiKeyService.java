@@ -17,6 +17,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 
 @Service
 public class ApiKeyService {
@@ -79,6 +80,37 @@ public class ApiKeyService {
                 savedApiKey.getCreatedAt()
         );
 
+    }
+
+
+    public List<ApiKeyRes> getApiKeys(Long appId, String email){
+        User user = userRepository.findByEmail(email).orElseThrow(()->new UserNotFoundException("User not found."));
+        Application app = applicationRepository.findByIdAndUserId(appId, user.getId()).orElseThrow(()->new ApplicationNotFoundException("Application not found"));
+
+        return apiKeyRepository.findAllByApplicationId(app.getId())
+                .stream()
+                .map(apiKey -> new ApiKeyRes(
+                        apiKey.getId(),
+                        apiKey.getName(),
+                        null,
+                        apiKey.getKeyPrefix(),
+                        apiKey.isRevoked(),
+                        apiKey.getCreatedAt()
+                ))
+                .toList();
+    }
+
+    public void revokeApiKey(Long appId, Long apiKeyId, String email){
+        User user = userRepository.findByEmail(email).orElseThrow(()->new UserNotFoundException("User not found."));
+        Application app = applicationRepository.findByIdAndUserId(appId, user.getId()).orElseThrow(()->new ApplicationNotFoundException("Application not found"));
+        ApiKey apiKey = apiKeyRepository.findById(apiKeyId).orElseThrow(() -> new RuntimeException("API key not found"));
+
+        if(!apiKey.getApplication().getId().equals(app.getId())){
+            throw new RuntimeException("API key not found");
+        }
+
+        apiKey.setRevoked(true);
+        apiKeyRepository.save(apiKey);
     }
 
 }
