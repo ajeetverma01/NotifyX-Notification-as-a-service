@@ -4,6 +4,7 @@ import notifyx_backend.dto.ApiKeyRes;
 import notifyx_backend.entity.ApiKey;
 import notifyx_backend.entity.Application;
 import notifyx_backend.entity.User;
+import notifyx_backend.exception.ApiKeyNotFoundException;
 import notifyx_backend.exception.ApplicationNotFoundException;
 import notifyx_backend.exception.UserNotFoundException;
 import notifyx_backend.repository.ApiKeyRepository;
@@ -103,10 +104,10 @@ public class ApiKeyService {
     public void revokeApiKey(Long appId, Long apiKeyId, String email){
         User user = userRepository.findByEmail(email).orElseThrow(()->new UserNotFoundException("User not found."));
         Application app = applicationRepository.findByIdAndUserId(appId, user.getId()).orElseThrow(()->new ApplicationNotFoundException("Application not found"));
-        ApiKey apiKey = apiKeyRepository.findById(apiKeyId).orElseThrow(() -> new RuntimeException("API key not found"));
+        ApiKey apiKey = apiKeyRepository.findById(apiKeyId).orElseThrow(() -> new ApiKeyNotFoundException("API key not found"));
 
         if(!apiKey.getApplication().getId().equals(app.getId())){
-            throw new RuntimeException("API key not found");
+            throw new ApiKeyNotFoundException("API key not found");
         }
 
         apiKey.setRevoked(true);
