@@ -11,4 +11,6 @@ public interface ApiKeyRepository extends JpaRepository<ApiKey, Long> {
     List<ApiKey> findAllByApplicationId(Long applicationId);
 
     Optional<ApiKey> findByKeyHash(String keyHash);
+
+    Optional<ApiKey> findByKeyHashAndRevokedFalse(String keyHash);
 }

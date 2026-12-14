@@ -19,6 +19,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ApiKeyService {
@@ -112,6 +113,11 @@ public class ApiKeyService {
 
         apiKey.setRevoked(true);
         apiKeyRepository.save(apiKey);
+    }
+
+    public Optional<ApiKey> validateApiKey(String rawApi){
+        String keyHash = hashApiKey(rawApi);
+        return apiKeyRepository.findByKeyHashAndRevokedFalse(keyHash);
     }
 
 }
