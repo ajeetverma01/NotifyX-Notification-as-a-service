@@ -92,6 +92,18 @@ public class EmailTemplateService {
         return mapToResponse(emailTemplateRepository.save(template));
     }
 
+//    Delete template
+public void deleteTemplate(Long appId, Long tempId, String userEmail) {
+    getOwnedApps(appId, userEmail);
+
+    EmailTemplate template = emailTemplateRepository
+            .findByIdAndApplicationId(tempId, appId)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Email template not found"));
+
+    emailTemplateRepository.delete(template);
+}
+
 
 //    For mapping
 private EmailTemplateResponse mapToResponse(EmailTemplate template) {
