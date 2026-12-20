@@ -38,9 +38,18 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login",
                                 "/api/auth/refresh",
-                                "/api/auth/logout",
-                                "/api/test-api-key"
+                                "/api/auth/logout"
                         ).permitAll()
+
+                        .requestMatchers("/api/test-api-key")
+                        .hasRole("APPLICATION")
+
+                        .requestMatchers("/api/notifications/**")
+                        .hasRole("APPLICATION")
+
+                        .requestMatchers("/api/applications/**")
+                        .hasRole("USER")
+
                         .anyRequest().authenticated()
                 )
                 .httpBasic(basic -> basic.disable())
