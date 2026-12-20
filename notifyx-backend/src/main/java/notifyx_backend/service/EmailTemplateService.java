@@ -2,6 +2,7 @@ package notifyx_backend.service;
 
 import notifyx_backend.dto.CreateEmailTemplateRequest;
 import notifyx_backend.dto.EmailTemplateResponse;
+import notifyx_backend.dto.UpdateEmailTemplateRequest;
 import notifyx_backend.entity.Application;
 import notifyx_backend.entity.EmailTemplate;
 import notifyx_backend.entity.User;
@@ -72,7 +73,24 @@ public class EmailTemplateService {
         return mapToResponse(template);
     }
 
+//Update templates
+    public EmailTemplateResponse updateTemplate(Long appId, Long tempId, String userEmail, UpdateEmailTemplateRequest req){
+        getOwnedApps(appId,userEmail);
+        EmailTemplate template = emailTemplateRepository
+                .findByIdAndApplicationId(tempId, appId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Email template not found"));
 
+        if (!template.getName().equals(req.getName()) && emailTemplateRepository.existsByApplicationIdAndName(appId,
+                req.getName())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Template name already exists");
+        }
+        template.setName(req.getName());
+        template.setSubject(req.getSubject());
+        template.setBody(req.getBody());
+
+        return mapToResponse(emailTemplateRepository.save(template));
+    }
 
 
 //    For mapping
