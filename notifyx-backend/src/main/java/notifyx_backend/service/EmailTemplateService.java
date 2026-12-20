@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 public class EmailTemplateService {
     private final EmailTemplateRepository emailTemplateRepository;
@@ -50,6 +52,24 @@ public class EmailTemplateService {
         template.setName(req.getName());
         template.setSubject(req.getSubject());
         return mapToResponse(emailTemplateRepository.save(template));
+    }
+//    get all template
+    public List<EmailTemplateResponse> getTemplates(Long appId, String userEmail){
+        getOwnedApps(appId,userEmail);
+        return emailTemplateRepository.findAllByApplicationId(appId)
+                .stream().map(this::mapToResponse).toList();
+    }
+
+//    Get template By id
+    public EmailTemplateResponse getTemplate(Long applicationId, Long templateId, String userEmail) {
+        getOwnedApps(applicationId, userEmail);
+
+        EmailTemplate template = emailTemplateRepository
+                .findByIdAndApplicationId(templateId, applicationId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Email template not found"));
+
+        return mapToResponse(template);
     }
 
 
