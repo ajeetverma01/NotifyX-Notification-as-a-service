@@ -3,16 +3,21 @@ package notifyx_backend.service;
 import notifyx_backend.dto.NotificationResponse;
 import notifyx_backend.dto.SendNotificationRequest;
 import notifyx_backend.entity.Application;
+import notifyx_backend.entity.EmailTemplate;
 import notifyx_backend.entity.Notification;
 import notifyx_backend.entity.User;
 import notifyx_backend.exception.ApplicationNotFoundException;
 import notifyx_backend.exception.UserNotFoundException;
 import notifyx_backend.repository.ApplicationRepository;
+import notifyx_backend.repository.EmailTemplateRepository;
 import notifyx_backend.repository.NotificationRepository;
 import notifyx_backend.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class NotificationService {
@@ -20,34 +25,72 @@ public class NotificationService {
     private final NotificationRepository notificationRepo;
     private final ApplicationRepository appRepo;
     private final UserRepository userRepo;
-    public NotificationService(NotificationRepository repo, ApplicationRepository appRepo, UserRepository userRepo) {
+    private final EmailTemplateRepository emailTemplateRepository;
+    public NotificationService(NotificationRepository repo, ApplicationRepository appRepo, UserRepository userRepo, EmailTemplateRepository emailTemplateRepository) {
         this.notificationRepo = repo;
         this.appRepo = appRepo;
         this.userRepo = userRepo;
+        this.emailTemplateRepository = emailTemplateRepository;
     }
 
-    public NotificationResponse sendNotification(Long appId, SendNotificationRequest req){
-        Application app = appRepo.findById(appId).orElseThrow(()-> new ApplicationNotFoundException("Application not " +
-                "found"));
+    public NotificationResponse sendNotification(Long appId, SendNotificationRequest request) {
 
+        String subject;
+        String body;
+
+        if (request.getTemplateId() != null) {
+
+            EmailTemplate template = emailTemplateRepository.findByIdAndApplicationId(request.getTemplateId(), appId)
+                    .orElseThrow(() ->
+                            new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Email template not found"
+                            )
+                    );
+
+            subject = processTemplate(template.getSubject(), request.getData());
+            body = processTemplate(template.getBody(), request.getData());
+
+        } else {
+            subject = request.getSubject();
+            body = request.getBody();
+        }
+
+        // Create notification
         Notification notification = new Notification();
-        notification.setApplication(app);
-        notification.setRecipient(req.getRecipient());
-        notification.setBody(req.getBody());
-        notification.setSubject(req.getSubject());
 
-        Notification savedNot = notificationRepo.save(notification);
+        notification.setApplication(
+                appRepo.findById(appId).orElseThrow(() -> new ApplicationNotFoundException("Application not found"))
+        );
 
+        notification.setRecipient(request.getRecipient());
+        notification.setSubject(subject);
+        notification.setBody(body);
+
+        // Save notification
+        Notification savedNotification = notificationRepo.save(notification);
+
+        // Prepare response
         NotificationResponse response = new NotificationResponse();
 
-        response.setId(savedNot.getId());
-        response.setRecipient(savedNot.getRecipient());
-        response.setSubject(savedNot.getSubject());
-        response.setStatus(savedNot.getStatus());
-        response.setCreatedAt(savedNot.getCreatedAt());
+        response.setId(savedNotification.getId());
+        response.setRecipient(savedNotification.getRecipient());
+        response.setSubject(savedNotification.getSubject());
+        response.setStatus(savedNotification.getStatus());
+        response.setCreatedAt(savedNotification.getCreatedAt());
 
         return response;
+    }
+    private String processTemplate(String content, Map<String, String> data) {
 
+        for (Map.Entry<String, String> entry : data.entrySet()) {
+
+            String placeholder = "{{" + entry.getKey() + "}}";
+
+            content = content.replace(placeholder, entry.getValue());
+        }
+
+        return content;
     }
 
     public List<NotificationResponse> getNotifications(Long appId, String userEmail){
