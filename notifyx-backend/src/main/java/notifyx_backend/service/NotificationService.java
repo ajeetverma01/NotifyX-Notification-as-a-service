@@ -90,9 +90,14 @@ public class NotificationService {
 
                 savedNotification.setStatus(NotificationStatus.SENT);
 
-            } catch (Exception e) {
-
+            }catch (Exception e) {
                 savedNotification.setStatus(NotificationStatus.FAILED);
+
+                System.err.println(
+                        "Email delivery failed for notification ID: "
+                                + savedNotification.getId()
+                                + ". Reason: " + e.getMessage()
+                );
             }
 
             // Save updated status
