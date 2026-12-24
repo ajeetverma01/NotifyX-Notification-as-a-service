@@ -9,6 +9,7 @@ import notifyx_backend.entity.User;
 import notifyx_backend.enums.NotificationStatus;
 import notifyx_backend.exception.ApplicationNotFoundException;
 import notifyx_backend.exception.UserNotFoundException;
+import notifyx_backend.kafka.NotificationProducer;
 import notifyx_backend.repository.ApplicationRepository;
 import notifyx_backend.repository.EmailTemplateRepository;
 import notifyx_backend.repository.NotificationRepository;
@@ -28,17 +29,17 @@ public class NotificationService {
     private final UserRepository userRepo;
     private final EmailTemplateRepository emailTemplateRepository;
     private final EmailService emailService;
-    public NotificationService(NotificationRepository repo, ApplicationRepository appRepo, UserRepository userRepo, EmailTemplateRepository emailTemplateRepository, EmailService emailService) {
+    private final NotificationProducer notificationProducer;
+    public NotificationService(NotificationRepository repo, ApplicationRepository appRepo, UserRepository userRepo, EmailTemplateRepository emailTemplateRepository, EmailService emailService, NotificationProducer notificationProducer) {
         this.notificationRepo = repo;
         this.appRepo = appRepo;
         this.userRepo = userRepo;
         this.emailTemplateRepository = emailTemplateRepository;
         this.emailService = emailService;
+        this.notificationProducer = notificationProducer;
     }
 
     public NotificationResponse sendNotification(Long appId, SendNotificationRequest request) {
-
-
 
             String subject;
             String body;
@@ -81,27 +82,11 @@ public class NotificationService {
             // Save notification as PENDING
             Notification savedNotification = notificationRepo.save(notification);
 
-            try {
-                emailService.sendEmail(
-                        savedNotification.getRecipient(),
-                        savedNotification.getSubject(),
-                        savedNotification.getBody()
-                );
-
-                savedNotification.setStatus(NotificationStatus.SENT);
-
-            }catch (Exception e) {
-                savedNotification.setStatus(NotificationStatus.FAILED);
-
-                System.err.println(
-                        "Email delivery failed for notification ID: "
-                                + savedNotification.getId()
-                                + ". Reason: " + e.getMessage()
-                );
-            }
-
+        notificationProducer.sendNotificationEvent(
+                savedNotification.getId()
+        );
             // Save updated status
-            savedNotification = notificationRepo.save(savedNotification);
+//            savedNotification = notificationRepo.save(savedNotification);
 
             NotificationResponse response = new NotificationResponse();
 
