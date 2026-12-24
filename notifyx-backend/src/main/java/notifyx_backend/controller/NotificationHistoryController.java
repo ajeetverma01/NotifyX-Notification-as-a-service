@@ -24,4 +24,19 @@ public class NotificationHistoryController {
         return service.getNotifications(applicationId, auth.getName());
 
     }
+
+
+    @GetMapping("/{notificationId}")
+    public NotificationResponse getNotification(
+            @PathVariable Long applicationId,
+            @PathVariable Long notificationId,
+            Authentication auth) {
+
+        return service.getNotificationById(
+                applicationId,
+                notificationId,
+                auth.getName()
+        );
+    }
+
 }

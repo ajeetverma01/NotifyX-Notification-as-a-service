@@ -131,4 +131,32 @@ public class NotificationService {
                 .toList();
 
     }
+
+
+    public NotificationResponse getNotificationById(
+            Long appId,
+            Long notificationId,
+            String userEmail) {
+
+        User user = userRepo.findByEmail(userEmail).orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        Application app = appRepo.findByIdAndUserId(appId, user.getId()).orElseThrow(() ->
+                        new ApplicationNotFoundException("Application not found"));
+
+        Notification notification = notificationRepo
+                .findByIdAndApplicationId(notificationId, app.getId()).orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found"));
+
+        NotificationResponse response = new NotificationResponse();
+
+        response.setId(notification.getId());
+        response.setRecipient(notification.getRecipient());
+        response.setSubject(notification.getSubject());
+        response.setStatus(notification.getStatus());
+        response.setCreatedAt(notification.getCreatedAt());
+
+        return response;
+    }
+
 }
