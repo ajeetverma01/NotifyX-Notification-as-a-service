@@ -2,13 +2,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-function Login() {
-    return <h1>NotifyX Login</h1>;
-}
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Applications from "./pages/Applications";
 
-function Register() {
-    return <h1>NotifyX Register</h1>;
-}
+
+
 
 function Dashboard() {
     return <h1>NotifyX Dashboard</h1>;
@@ -23,6 +22,7 @@ function App() {
 
                 <Route element={<ProtectedRoute />}>
                     <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/applications" element={<Applications />} />
                 </Route>
 
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
