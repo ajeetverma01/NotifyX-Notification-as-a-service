@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Applications from "./pages/Applications";
 import ApiKeys from "./pages/ApiKeys";
+import EmailTemplates from "./pages/EmailTemplates";
 
 
 
@@ -27,6 +28,11 @@ function App() {
                     <Route
                         path="/applications/:applicationId/api-keys"
                         element={<ApiKeys />}
+                    />
+
+                    <Route
+                        path="/applications/:applicationId/templates"
+                        element={<EmailTemplates />}
                     />
                 </Route>
 

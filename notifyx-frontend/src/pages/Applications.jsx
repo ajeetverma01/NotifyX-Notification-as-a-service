@@ -167,6 +167,14 @@ function Applications() {
                         >
                             Manage API Keys
                         </button>
+
+                        <button
+                            onClick={() =>
+                                navigate(`/applications/${app.id}/templates`)
+                            }
+                        >
+                            Manage Email Templates
+                        </button>
                     </div>
                 ))
             )}
