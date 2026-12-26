@@ -7,6 +7,7 @@ import Register from "./pages/Register";
 import Applications from "./pages/Applications";
 import ApiKeys from "./pages/ApiKeys";
 import EmailTemplates from "./pages/EmailTemplates";
+import Notifications from "./pages/Notifications";
 
 
 
@@ -33,6 +34,11 @@ function App() {
                     <Route
                         path="/applications/:applicationId/templates"
                         element={<EmailTemplates />}
+                    />
+
+                    <Route
+                        path="/applications/:applicationId/notifications"
+                        element={<Notifications />}
                     />
                 </Route>
 
