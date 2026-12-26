@@ -5,6 +5,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Applications from "./pages/Applications";
+import ApiKeys from "./pages/ApiKeys";
 
 
 
@@ -23,6 +24,10 @@ function App() {
                 <Route element={<ProtectedRoute />}>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/applications" element={<Applications />} />
+                    <Route
+                        path="/applications/:applicationId/api-keys"
+                        element={<ApiKeys />}
+                    />
                 </Route>
 
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />

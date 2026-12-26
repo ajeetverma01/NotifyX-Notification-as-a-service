@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 // import { getApplications, createApplication } from "../services/applicationService";
 import {
     getApplications,
@@ -17,6 +18,7 @@ function Applications() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const navigate = useNavigate();
 
     const fetchApplications = async () => {
         try {
@@ -147,7 +149,7 @@ function Applications() {
             ) : (
                 applications.map((app) => (
                     <div key={app.id}>
-                        
+
                         <h3>{app.name}</h3>
                         <p>{app.description}</p>
                         <p>Application ID: {app.id}</p>
@@ -157,6 +159,13 @@ function Applications() {
 
                         <button onClick={() => handleDelete(app.id)}>
                             Delete
+                        </button>
+                        <button
+                            onClick={() =>
+                                navigate(`/applications/${app.id}/api-keys`)
+                            }
+                        >
+                            Manage API Keys
                         </button>
                     </div>
                 ))
